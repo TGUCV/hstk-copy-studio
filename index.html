@@ -7,7 +7,7 @@
   <meta name="description" content="HSTK 灵感文案：基于大语言模型与轻量向量检索增强（RAG）的电商营销文案生成系统。2026秋季《生成式AI与大模型技术》课程设计。">
   <title>灵感文案 · HSTK 电商 AI 文案与实验工作台</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/style.css">
+  <link rel="stylesheet" href="./assets/style.css?v=20261211">
 </head>
 <body>
   <aside class="sidebar">
@@ -443,8 +443,8 @@
             <p>对照课程设计评分细则，本页完整呈现项目的 <b>选题任务</b>、<b>组员分工</b>、<b>系统总体架构与技术路线</b>、<b>开发难题攻关</b> 及 <b>实验总结展望</b>，可直接用于录屏答辩演示。</p>
             <div class="meta-pills">
               <span><b>任课教师</b> 金日泽</span>
-              <span><b>项目组名</b> HSTK</span>
-              <span><b>实际完成人</b> 孙涛（100%）· 刘一行（0%）</span>
+              <span><b>项目组名</b> HSTK（单人组）</span>
+              <span><b>项目成员</b> 孙涛（独立完成）</span>
               <span><b>应用领域</b> 电子商务 · AIGC 内容生成</span>
               <span><b>核心模型</b> DeepSeek V4.1-Flash</span>
             </div>
@@ -479,50 +479,44 @@
           </div>
         </div>
 
-        <!-- Section 2: Team Division -->
+        <!-- Section 2: Author & Responsibility Breakdown -->
         <div class="ov-section">
           <div class="ov-header">
             <span class="step">02</span>
             <div>
-              <h2>组员分工与贡献明细（明示分工）</h2>
-              <p>对应课程要求：小组登记共 2 人，如实明示个人实际参与度（孙涛 100% / 刘一行 0%）</p>
+              <h2>项目成员与模块职责明细</h2>
+              <p>对应课程要求：本项目为单人小组（HSTK 组），全部模块均由孙涛独立设计与实现</p>
             </div>
           </div>
-          <div class="ov-grid-2">
-            <article class="panel member-card">
-              <div class="member-head">
-                <div class="member-avatar">孙</div>
-                <div>
-                  <h3>孙涛</h3>
-                  <small>全栈独立负责 · 算法 / RAG / Prompt / 前端 / 测试与部署</small>
-                </div>
-                <span class="contrib-pill">贡献占比 100%</span>
+          <article class="panel member-card solo-card">
+            <div class="member-head">
+              <div class="member-avatar">孙</div>
+              <div>
+                <h3>孙涛</h3>
+                <small>HSTK 组独立开发者 · 全栈负责算法设计、工程实现、实验测评与汇报展示</small>
               </div>
-              <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
-              <ul class="member-tasks">
-                <li><strong>系统总体设计与算法架构：</strong>独立完成需求分析、系统五层架构设计、JSON Schema 约束协议与防幻觉规则体系制定。</li>
-                <li><strong>轻量向量 RAG 与核心推理层（<code>assets/rag.js</code> / <code>assets/core.js</code>）：</strong>设计中文 N-gram 分词、TF-IDF 稀疏向量检索与余弦相似度召回算法；实现结构化 Prompt 构造、DeepSeek API 接入、内存密钥安全方案及严格 JSON 解析校验。</li>
-                <li><strong>自动质检与消融评测引擎（<code>assets/eval.js</code>）：</strong>构建卖点覆盖率、广告法 21 类违禁词拦截、平台适配度四维评估器，以及 Markdown/CSV 实验报告导出逻辑。</li>
-                <li><strong>全站前端实现、测试与 CI/CD（<code>index.html</code> / <code>style.css</code> / <code>app.js</code> / <code>tests/</code>）：</strong>完成六大视图界面与交互、SVG 实验图表绘制、13 项 Node.js 单元测试、GitHub Actions 自动化部署、项目报告书与演示视频录制。</li>
-              </ul>
-            </article>
-
-            <article class="panel member-card">
-              <div class="member-head">
-                <div class="member-avatar alt">刘</div>
-                <div>
-                  <h3>刘一行</h3>
-                  <small>小组登记成员 · 未参与本项目实际任务</small>
-                </div>
-                <span class="contrib-pill" style="background:#f3f4f1;color:#8a928c">贡献占比 0%</span>
+              <span class="contrib-pill">独立完成 · 100%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+            <div class="solo-modules-grid">
+              <div class="solo-module">
+                <strong>① 总体架构与 Prompt 工程</strong>
+                <p>完成需求分析、五层系统架构设计、防幻觉系统红线与 DeepSeek JSON Mode 约束协议（<code>assets/core.js</code>）。</p>
               </div>
-              <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
-              <ul class="member-tasks">
-                <li><strong>实际参与情况说明：</strong>未参与系统需求设计、代码编写、算法调试、实验测评、项目报告书撰写及演示视频录制等任何环节。</li>
-                <li><strong>说明依据：</strong>依据课程考核细则中“如有严重的分工不合理情况，将按个人参与度给分，PPT 展示与书面报告书中明示组员分工”之要求，在此如实标注。</li>
-              </ul>
-            </article>
-          </div>
+              <div class="solo-module">
+                <strong>② 轻量向量 RAG 检索引擎</strong>
+                <p>在浏览器端实现中文 N-gram 分词、TF-IDF 稀疏向量化与余弦相似度 Top-K 召回及范例库管理（<code>assets/rag.js</code>）。</p>
+              </div>
+              <div class="solo-module">
+                <strong>③ 自动质检与消融实验评测</strong>
+                <p>构建卖点覆盖率、广告法 21 类违禁词拦截、平台适配度四维评估器与 Markdown/CSV 报告导出（<code>assets/eval.js</code>）。</p>
+              </div>
+              <div class="solo-module">
+                <strong>④ 前端交互、测试与 CI/CD 部署</strong>
+                <p>实现六大视图 UI、SVG 可视化图表、内存密钥安全、13 项 Node.js 单元测试及 GitHub Actions 自动发布（<code>index.html</code> / <code>app.js</code> / <code>tests/</code>）。</p>
+              </div>
+            </div>
+          </article>
         </div>
 
         <!-- Section 3: Technical Architecture SVG -->
@@ -769,6 +763,6 @@
   </dialog>
 
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./assets/app.js"></script>
+  <script type="module" src="./assets/app.js?v=20261211"></script>
 </body>
 </html>

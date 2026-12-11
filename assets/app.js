@@ -7,19 +7,19 @@ import {
   generateDemo,
   variantText,
   exportText
-} from './core.js';
+} from './core.js?v=20261211';
 import {
   BENCHMARK_PRODUCTS,
   DEFAULT_KNOWLEDGE_BASE,
   retrieveKnowledge
-} from './rag.js';
+} from './rag.js?v=20261211';
 import {
   PROHIBITED_TERMS,
   evaluateVariant,
   compareExperiment,
   exportExperimentMarkdown,
   exportExperimentCSV
-} from './eval.js';
+} from './eval.js?v=20261211';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
