@@ -1,52 +1,774 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#173f35"><meta name="description" content="HSTK 灵感文案：基于大语言模型的电商营销文案生成系统。为商品生成多平台营销文案，支持多版本、交互修改与历史管理。">
-  <title>灵感文案 · HSTK 电商创作工作台</title><link rel="icon" href="./assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./assets/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173f35">
+  <meta name="description" content="HSTK 灵感文案：基于大语言模型与轻量向量检索增强（RAG）的电商营销文案生成系统。2026秋季《生成式AI与大模型技术》课程设计。">
+  <title>灵感文案 · HSTK 电商 AI 文案与实验工作台</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/style.css">
 </head>
 <body>
   <aside class="sidebar">
-    <a class="brand" href="#studio"><span class="brand-symbol">✦</span><span>灵感文案<small>HSTK COPY STUDIO</small></span></a>
+    <a class="brand" href="#studio">
+      <span class="brand-symbol">✦</span>
+      <span>灵感文案<small>HSTK COPY STUDIO</small></span>
+    </a>
+
     <div class="nav-label">创作空间</div>
-    <nav aria-label="主导航">
-      <button class="nav-item active" data-view="studio"><span>✧</span>文案工作台<span class="nav-dot"></span></button>
-      <button class="nav-item" data-view="history"><span>◷</span>创作记录<span class="count" id="history-count">0</span></button>
-      <button class="nav-item" data-view="favorites"><span>♡</span>我的收藏</button>
-      <button class="nav-item" data-view="guide"><span>▤</span>使用指南</button>
+    <nav aria-label="创作导航">
+      <button class="nav-item active" data-view="studio">
+        <span>✧</span>文案工作台<span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" data-view="history">
+        <span>◷</span>创作记录<span class="count" id="history-count">0</span>
+      </button>
+      <button class="nav-item" data-view="favorites">
+        <span>♡</span>我的收藏<span class="count" id="fav-count">0</span>
+      </button>
     </nav>
-    <div class="sidebar-bottom"><div class="mini-card"><span class="mini-spark">✦</span><strong>把好商品，写成好故事。</strong><p>让每一个卖点<br>都找到打动人心的表达。</p></div><button class="nav-item settings-trigger"><span>⚙</span>模型设置<span class="connection-dot"></span></button><div class="team"><div class="avatar">H</div><div><strong>HSTK 创作小组</strong><small>孙涛 · 刘一行</small></div><span class="team-badge">课程设计</span></div></div>
+
+    <div class="nav-label nav-label-sub">技术与答辩</div>
+    <nav aria-label="技术与课程展示导航">
+      <button class="nav-item" data-view="lab">
+        <span>⚖</span>对比实验台<span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" data-view="knowledge">
+        <span>◈</span>RAG 知识库<span class="count" id="kb-count">10</span>
+      </button>
+      <button class="nav-item" data-view="overview">
+        <span>▤</span>项目汇报<span class="nav-dot"></span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="mini-card">
+        <span class="mini-spark">✦</span>
+        <strong>把好商品，写成好故事。</strong>
+        <p>大语言模型 + 轻量 RAG<br>让真实卖点打动人心。</p>
+      </div>
+      <button class="nav-item settings-trigger">
+        <span>⚙</span>模型设置<span class="connection-dot"></span>
+      </button>
+      <div class="team">
+        <div class="avatar">孙</div>
+        <div>
+          <strong>HSTK · 孙涛</strong>
+          <small>项目独立开发完成</small>
+        </div>
+        <span class="team-badge">课程设计</span>
+      </div>
+    </div>
   </aside>
+
   <div class="app-shell">
-    <header class="topbar"><div class="breadcrumb">创作空间 <span>/</span> <strong id="page-label">文案工作台</strong></div><div class="top-actions"><span class="model-badge" id="mode-badge"><i></i>演示模式</span><button class="button small settings-trigger">连接 DeepSeek <span>↗</span></button></div></header>
+    <header class="topbar">
+      <div class="breadcrumb">
+        HSTK 创作空间 <span>/</span> <strong id="page-label">文案工作台</strong>
+      </div>
+      <div class="top-actions">
+        <button class="text-button top-overview-link" type="button" data-view="overview">课程汇报视图</button>
+        <span class="model-badge" id="mode-badge"><i></i>演示模式</span>
+        <button class="button small settings-trigger" type="button">连接 DeepSeek <span>↗</span></button>
+      </div>
+    </header>
+
     <main>
+      <!-- ==================== VIEW 1: STUDIO ==================== -->
       <section id="studio-view" class="view">
-        <section class="hero"><div><div class="eyebrow"><span></span> YOUR NEXT GREAT COPY STARTS HERE</div><h1>好商品，<span>值得好文案。</span></h1><p>从商品卖点到心动表达，让 AI 为你的下一次营销打开灵感。</p><div class="hero-tags"><span>✧ 多平台适配</span><span>◈ 多版本创作</span><span>↗ 一句话改写</span></div></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="floating-tag tag-one">灵感 +1 ✦</div><div class="product-scene"><div class="scene-star">✳</div><div class="product-bottle"><div class="bottle-cap"></div><div class="bottle-label"><span>EVERYDAY</span><b>好物<br>有话说</b><small>MADE FOR YOU</small></div></div><div class="scene-pedestal"></div><div class="scene-circle"></div></div><div class="floating-tag tag-two">好文案，让好物发光 ↗</div></div></section>
-        <div class="workspace-heading"><div><h2>开始一次新创作 <span>CREATE SOMETHING GOOD</span></h2><p>告诉我们你的商品，剩下的交给灵感。</p></div><button class="text-button" id="load-sample">↻ 填入示例商品</button></div>
+        <section class="hero">
+          <div>
+            <div class="eyebrow">
+              <span></span> 2026 秋季 ·《生成式 AI 与大模型技术》课程设计 · HSTK
+            </div>
+            <h1>好商品，<span>值得好文案。</span></h1>
+            <p>融合 <b>DeepSeek 大语言模型</b>、<b>轻量向量 RAG 检索增强</b> 与 <b>广告法合规核查</b>，让每个真实卖点找到最契合平台的表达。</p>
+            <div class="hero-tags">
+              <span>✧ 轻量向量 RAG 检索</span>
+              <span>◈ 四大电商平台适配</span>
+              <span>✓ 卖点覆盖与合规评分</span>
+              <span>↗ 一句话交互改写</span>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit"></div>
+            <div class="floating-tag tag-one">RAG 增强 +1 ✦</div>
+            <div class="product-scene">
+              <div class="scene-star">✳</div>
+              <div class="product-bottle">
+                <div class="bottle-cap"></div>
+                <div class="bottle-label">
+                  <span>EVERYDAY</span>
+                  <b>好物<br>有话说</b>
+                  <small>HSTK STUDIO</small>
+                </div>
+              </div>
+              <div class="scene-pedestal"></div>
+              <div class="scene-circle"></div>
+            </div>
+            <div class="floating-tag tag-two">事实可核查 · 表达更动人 ↗</div>
+          </div>
+        </section>
+
+        <div class="workspace-heading">
+          <div>
+            <h2>开始一次新创作 <span>STRUCTURED BRIEF &amp; RAG GENERATION</span></h2>
+            <p>支持一键填入多品类基准商品，实时预览 RAG 召回范例与 Prompt 结构。</p>
+          </div>
+          <div class="sample-pills" id="studio-sample-pills" role="group" aria-label="快捷示例商品"></div>
+        </div>
+
         <div class="workspace">
-          <section class="panel brief-panel"><div class="panel-title"><span class="step">01</span><h3>描述你的商品</h3><span class="muted">PRODUCT BRIEF</span></div>
+          <section class="panel brief-panel">
+            <div class="panel-title">
+              <span class="step">01</span>
+              <h3>描述你的商品</h3>
+              <span class="muted">PRODUCT BRIEF</span>
+            </div>
             <form id="brief-form">
-              <label for="product">商品名称 <em>*</em></label><input id="product" name="product" maxlength="100" required placeholder="例如：轻行随身保温杯">
-              <div class="form-row"><div><label for="category">商品品类</label><select id="category" name="category"><option>生活日用</option><option>数码家电</option><option>美妆个护</option><option>服饰鞋包</option><option>食品饮料</option><option>运动户外</option><option>其他品类</option></select></div><div><label for="price">商品价格</label><div class="price-input"><span>¥</span><input id="price" name="price" inputmode="decimal" maxlength="20" placeholder="如 129"></div></div></div>
-              <label for="features">核心卖点 <em>*</em><span class="label-hint">越具体，文案越出彩</span></label><textarea id="features" name="features" required maxlength="1500" rows="4" placeholder="例如：350ml 轻巧容量；316 不锈钢内胆；一键开盖；适合通勤携带。每行写一个卖点。"></textarea>
-              <label for="audience">目标人群</label><input id="audience" name="audience" maxlength="150" placeholder="例如：注重生活品质的都市通勤人群">
-              <label>发布平台</label><div class="platform-options" role="group" aria-label="发布平台"><button type="button" class="choice selected" data-platform="小红书"><span class="platform-icon red">小红书</span>小红书</button><button type="button" class="choice" data-platform="淘宝"><span class="platform-icon orange">淘</span>淘宝</button><button type="button" class="choice" data-platform="抖音"><span class="platform-icon black">♪</span>抖音</button><button type="button" class="choice" data-platform="微信朋友圈"><span class="platform-icon green">◉</span>朋友圈</button></div>
-              <div class="form-row"><div><label for="type">文案类型</label><select id="type" name="type"><option>种草推广文案</option><option>商品标题</option><option>商品详情介绍</option><option>短视频带货口播</option></select></div><div><label for="tone">表达风格</label><select id="tone" name="tone"><option>自然种草</option><option>简洁实用</option><option>专业可信</option><option>活泼有趣</option></select></div></div>
-              <div class="form-row"><div><label for="length">篇幅长度</label><select id="length" name="length"><option value="short">短文 · 约 100 字</option><option value="medium" selected>标准 · 约 200 字</option><option value="long">长文 · 约 400 字</option></select></div><div><label for="versions">生成版本</label><select id="versions" name="versions"><option value="1">1 个版本</option><option value="2" selected>2 个版本</option><option value="3">3 个版本</option></select></div></div>
-              <label for="extra">补充要求 <span class="optional">选填</span></label><input id="extra" name="extra" maxlength="500" placeholder="例如：不要夸张用词，结尾加一个互动提问">
-              <button class="button primary generate-button" id="generate" type="submit"><span>✦</span> 生成我的文案 <span>↗</span></button><button type="button" class="text-button cancel-button" id="cancel" hidden>停止生成</button><p class="form-footnote" id="form-note">当前为演示模式 · 连接 DeepSeek 后开启真实 AI 创作</p>
+              <label for="product">商品名称 <em>*</em></label>
+              <input id="product" name="product" maxlength="100" required placeholder="例如：轻行随身保温杯">
+
+              <div class="form-row">
+                <div>
+                  <label for="category">商品品类</label>
+                  <select id="category" name="category">
+                    <option>生活日用</option>
+                    <option>数码家电</option>
+                    <option>美妆个护</option>
+                    <option>服饰鞋包</option>
+                    <option>食品饮料</option>
+                    <option>运动户外</option>
+                    <option>其他品类</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="price">商品价格</label>
+                  <div class="price-input">
+                    <span>¥</span>
+                    <input id="price" name="price" inputmode="decimal" maxlength="20" placeholder="如 129">
+                  </div>
+                </div>
+              </div>
+
+              <label for="features">
+                核心卖点 <em>*</em>
+                <span class="label-hint">每行一条具体参数，系统将自动核查覆盖率</span>
+              </label>
+              <textarea id="features" name="features" required maxlength="1500" rows="4" placeholder="例如：350ml 轻巧容量，适合放进通勤包&#10;316 不锈钢内胆&#10;一键开盖，单手操作方便"></textarea>
+
+              <label for="audience">目标人群</label>
+              <input id="audience" name="audience" maxlength="150" placeholder="例如：注重生活品质的都市通勤人群">
+
+              <label>发布平台</label>
+              <div class="platform-options" role="group" aria-label="发布平台">
+                <button type="button" class="choice selected" data-platform="小红书"><span class="platform-icon red">小红书</span>小红书</button>
+                <button type="button" class="choice" data-platform="淘宝"><span class="platform-icon orange">淘</span>淘宝</button>
+                <button type="button" class="choice" data-platform="抖音"><span class="platform-icon black">♪</span>抖音</button>
+                <button type="button" class="choice" data-platform="微信朋友圈"><span class="platform-icon green">◉</span>朋友圈</button>
+              </div>
+
+              <div class="form-row">
+                <div>
+                  <label for="type">文案类型</label>
+                  <select id="type" name="type">
+                    <option>种草推广文案</option>
+                    <option>商品标题</option>
+                    <option>商品详情介绍</option>
+                    <option>短视频带货口播</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="tone">表达风格</label>
+                  <select id="tone" name="tone">
+                    <option>自然种草</option>
+                    <option>简洁实用</option>
+                    <option>专业可信</option>
+                    <option>活泼有趣</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div>
+                  <label for="length">篇幅长度</label>
+                  <select id="length" name="length">
+                    <option value="short">短文 · 约 100 字</option>
+                    <option value="medium" selected>标准 · 约 200 字</option>
+                    <option value="long">长文 · 约 400 字</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="versions">生成版本</label>
+                  <select id="versions" name="versions">
+                    <option value="1">1 个版本</option>
+                    <option value="2" selected>2 个版本</option>
+                    <option value="3">3 个版本</option>
+                  </select>
+                </div>
+              </div>
+
+              <label for="extra">补充要求 <span class="optional">选填</span></label>
+              <input id="extra" name="extra" maxlength="500" placeholder="例如：不要夸张用词，结尾加一个互动提问">
+
+              <div class="rag-box">
+                <div class="rag-box-head">
+                  <label class="toggle-label" for="rag-toggle">
+                    <input type="checkbox" id="rag-toggle" checked>
+                    <span>启用轻量向量 RAG 风格检索增强</span>
+                  </label>
+                  <button type="button" class="text-button" data-view="knowledge">管理知识库 ↗</button>
+                </div>
+                <div id="rag-preview" class="rag-preview-list"></div>
+              </div>
+
+              <button class="button primary generate-button" id="generate" type="submit">
+                <span>✦</span> 生成我的文案 <span>↗</span>
+              </button>
+              <button type="button" class="text-button cancel-button" id="cancel" hidden>停止生成</button>
+              <p class="form-footnote" id="form-note">当前为演示模式 · 连接 DeepSeek 后开启真实 AI 创作</p>
+
+              <details class="prompt-inspector" id="prompt-inspector">
+                <summary>
+                  <span>{ } 查看实时 Prompt 工程与 JSON Schema 载荷</span>
+                  <small>适合演示讲解</small>
+                </summary>
+                <div class="inspector-body">
+                  <div class="inspector-bar">
+                    <span class="inspector-tag">JSON Mode: response_format.type = "json_object"</span>
+                    <button type="button" class="text-button" id="copy-prompt">复制 Prompt</button>
+                  </div>
+                  <pre id="prompt-preview">请先填写商品名称与核心卖点，即可实时查看发送给大模型的完整 Prompt 结构。</pre>
+                </div>
+              </details>
             </form>
           </section>
-          <section class="results-panel"><div class="panel-title"><span class="step">02</span><h3>灵感在这里发生</h3><span class="result-count" id="result-count">等待创作</span></div><div class="result-toolbar"><div class="output-meta" id="output-meta">每一版表达，都有自己的闪光点。</div><button class="text-button" id="export" disabled>↓ 导出文案</button></div><div id="status" role="status" aria-live="polite"></div><div id="results"><div class="empty-state"><div class="empty-illustration"><span>✦</span><div class="paper"><i></i><i></i><i></i><i></i><b>✧</b></div><span>✧</span></div><h3>下一句心动文案，等你开启</h3><p>填写左侧商品信息，点击生成<br>让每个卖点，都变成想下单的理由。</p><div class="empty-chips"><span>商品标题</span><span>种草笔记</span><span>带货口播</span></div><button class="button" id="try-sample">用示例体验一下 ↗</button></div></div><div class="result-note"><span>✧</span><p>好文案源于真实卖点。发布前请核对商品参数、价格及宣传表述。</p></div></section>
+
+          <section class="results-panel">
+            <div class="panel-title">
+              <span class="step">02</span>
+              <h3>灵感在这里发生</h3>
+              <span class="result-count" id="result-count">等待创作</span>
+            </div>
+            <div class="result-toolbar">
+              <div class="output-meta" id="output-meta">每一版表达，均附带实时卖点覆盖与广告法合规自动核查。</div>
+              <div class="toolbar-buttons">
+                <button class="text-button" id="send-to-lab" type="button" disabled>⚖ 送入实验台对比</button>
+                <button class="text-button" id="export" type="button" disabled>↓ 导出 TXT</button>
+              </div>
+            </div>
+            <div id="status" role="status" aria-live="polite"></div>
+            <div id="results">
+              <div class="empty-state">
+                <div class="empty-illustration">
+                  <span>✦</span>
+                  <div class="paper"><i></i><i></i><i></i><i></i><b>✧</b></div>
+                  <span>✧</span>
+                </div>
+                <h3>下一句心动文案，等你开启</h3>
+                <p>填写左侧商品信息或点击上方基准示例<br>体验「向量 RAG + 结构化 Prompt + 自动质检」完整链路。</p>
+                <div class="empty-chips">
+                  <span>卖点覆盖核查</span>
+                  <span>广告法合规扫描</span>
+                  <span>多版本对比改写</span>
+                </div>
+                <button class="button" id="try-sample" type="button">用示例体验一下 ↗</button>
+              </div>
+            </div>
+            <div class="result-note">
+              <span>✧</span>
+              <p>好文案源于真实卖点。系统已内置事实边界约束与违规词扫描，发布前仍请核对商品参数与价格。</p>
+            </div>
+          </section>
         </div>
       </section>
-      <section id="history-view" class="view" hidden><div class="section-heading"><div><div class="eyebrow">YOUR CREATIVE JOURNEY</div><h1>每一次灵感，都有迹可循。</h1><p>创作记录仅保存在当前浏览器，可随时继续编辑。</p></div><button class="button" id="clear-history">清空记录</button></div><div class="history-tools"><input id="history-search" placeholder="搜索商品名称或文案内容" aria-label="搜索创作记录"><span id="history-summary"></span></div><div id="history-list" class="history-list"></div></section>
-      <section id="favorites-view" class="view" hidden><div class="section-heading"><div><div class="eyebrow">WORDS WORTH KEEPING</div><h1>收藏那些，恰到好处的表达。</h1><p>在文案卡片上点击收藏，把喜欢的版本留在这里。</p></div></div><div id="favorites-list" class="history-list"></div></section>
-      <section id="guide-view" class="view" hidden><div class="section-heading"><div><div class="eyebrow">A LITTLE GUIDE, A LOT OF IDEAS</div><h1>从商品信息，到营销表达。</h1><p>基于大语言模型的电商营销文案生成系统设计与实现</p></div></div><div class="guide-grid"><article class="panel guide-card"><span class="step">01</span><h2>写清楚真实卖点</h2><p>填写商品名称、品类、价格和目标人群。用具体参数替代“很好用”：比如容量、材质、尺寸和适用场景。</p></article><article class="panel guide-card"><span class="step">02</span><h2>选择适合的表达</h2><p>按发布平台、文案类型、风格和篇幅生成 1—3 个版本。不同平台采用相应的表达结构和语言习惯。</p></article><article class="panel guide-card"><span class="step">03</span><h2>比较、修改、再创作</h2><p>比较多版结果，可手动编辑，也可输入修改要求让 AI 继续改写。编辑内容会保存到本地创作记录。</p></article><article class="panel guide-card"><span class="step">04</span><h2>连接真实 AI</h2><p>打开模型设置，填写 DeepSeek API Token。密钥只保留在页面内存中，刷新后需重新填写；请求直接发送到 DeepSeek 官方接口。</p></article></div><div class="panel about-panel"><div><h2>HSTK · 灵感文案</h2><p>《生成式AI与大模型技术》课程设计</p><p>项目组员：孙涛、刘一行</p></div><div><strong>系统实现</strong><p>结构化商品输入 → 提示词构建 → DeepSeek 生成 → 多版本编辑 → 本地历史管理</p><p>GitHub Pages 提供静态网页托管。演示模式使用本地模板，明确标注演示内容，不调用大模型。</p></div></div></section>
-      <footer><span>HSTK COPY STUDIO <b>✦</b> 灵感有迹，表达有力。</span><span>生成式 AI 与大模型技术 · 课程设计</span></footer>
+
+      <!-- ==================== VIEW 2: EXPERIMENT LAB ==================== -->
+      <section id="lab-view" class="view" hidden>
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span></span> ABLATION STUDY &amp; QUANTITATIVE EVALUATION</div>
+            <h1>消融对比实验台：验证技术方案有效性。</h1>
+            <p>固定相同商品事实，对比「对照组 Baseline（简单提示词）」与「实验组 HSTK（结构化 Prompt + 事实约束 + 向量 RAG）」，自动计算四维指标并支持导出课程报告数据表。</p>
+          </div>
+          <div class="heading-actions">
+            <button class="button" id="lab-export-md" type="button" disabled>↓ 导出 Markdown 表格</button>
+            <button class="button" id="lab-export-csv" type="button" disabled>↓ 导出 CSV</button>
+          </div>
+        </div>
+
+        <section class="panel lab-control-panel">
+          <div class="lab-control-grid">
+            <div>
+              <label for="lab-preset">选择实验样本</label>
+              <select id="lab-preset"></select>
+            </div>
+            <div>
+              <label for="lab-platform">目标测试平台</label>
+              <select id="lab-platform">
+                <option value="小红书">小红书</option>
+                <option value="淘宝">淘宝</option>
+                <option value="抖音">抖音</option>
+                <option value="微信朋友圈">微信朋友圈</option>
+              </select>
+            </div>
+            <div class="lab-run-actions">
+              <button class="button primary" id="lab-run-one" type="button">✦ 运行单组 A/B 对比</button>
+              <button class="button" id="lab-run-batch" type="button">⚡ 一键跑完 4 品类基准</button>
+            </div>
+          </div>
+          <div class="lab-brief-strip" id="lab-brief-strip"></div>
+          <div id="lab-status" role="status" aria-live="polite"></div>
+        </section>
+
+        <div id="lab-active-result" class="lab-active-result">
+          <div class="blank-list">
+            选择上方基准商品并点击「运行单组 A/B 对比」或「一键跑完 4 品类基准」，即可实时查看对照组与实验组的定量指标图表与文案差异。<br>
+            <small>当前为 <strong id="lab-mode-hint">演示模式</strong>（连接 DeepSeek 后将发送真实双路 API 请求并统计真实耗时与 Token）。</small>
+          </div>
+        </div>
+
+        <section class="panel lab-history-panel">
+          <div class="panel-title">
+            <span class="step">表</span>
+            <h3>累计实验记录表（可直接用于课程设计报告书）</h3>
+            <button class="text-button" id="lab-clear" type="button" style="margin-left:auto">清空实验记录</button>
+          </div>
+          <div class="table-wrap" id="lab-table-wrap">
+            <p class="empty-table-note">暂无累计实验记录，运行一次对比实验后将自动汇总至此。</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== VIEW 3: RAG KNOWLEDGE BASE ==================== -->
+      <section id="knowledge-view" class="view" hidden>
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span></span> CLIENT-SIDE VECTOR RETRIEVAL (TF-IDF + N-GRAM COSINE)</div>
+            <h1>RAG 风格与合规向量知识库。</h1>
+            <p>在浏览器端实现零依赖稀疏向量索引与余弦相似度检索（模拟 Faiss/Milvus 向量召回机制），为大模型提供平台风格范例与广告法合规边界。</p>
+          </div>
+          <button class="button" id="kb-reset" type="button">恢复默认知识库</button>
+        </div>
+
+        <section class="panel kb-search-panel">
+          <div class="panel-title">
+            <span class="step">检</span>
+            <h3>实时语义相似度检索试验</h3>
+            <span class="muted">LIVE COSINE SIMILARITY</span>
+          </div>
+          <div class="kb-search-row">
+            <input id="kb-query" placeholder="输入测试查询，例如：350ml 保温杯 通勤 小红书 种草 或 26dB 桌面循环扇 淘宝参数" value="小红书 350ml 轻巧保温杯 316不锈钢 通勤种草">
+            <button class="button primary" id="kb-run-search" type="button">计算向量相似度 ↗</button>
+          </div>
+          <div id="kb-search-results" class="kb-search-results"></div>
+        </section>
+
+        <details class="panel kb-add-panel">
+          <summary>+ 向本地向量知识库添加自定义品牌/品类范例</summary>
+          <form id="kb-add-form" class="kb-add-form">
+            <div class="form-row">
+              <div>
+                <label for="kb-title">范例标题 <em>*</em></label>
+                <input id="kb-title" required maxlength="80" placeholder="例如：小红书数码测评「痛点对比」写法">
+              </div>
+              <div>
+                <label for="kb-platform">适用平台</label>
+                <select id="kb-platform">
+                  <option>小红书</option>
+                  <option>淘宝</option>
+                  <option>抖音</option>
+                  <option>微信朋友圈</option>
+                  <option>全平台</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="kb-category">适用品类</label>
+                <select id="kb-category">
+                  <option>生活日用</option>
+                  <option>数码家电</option>
+                  <option>美妆个护</option>
+                  <option>服饰鞋包</option>
+                  <option>食品饮料</option>
+                  <option>运动户外</option>
+                  <option>全品类</option>
+                </select>
+              </div>
+              <div>
+                <label for="kb-type">文案类型</label>
+                <select id="kb-type">
+                  <option>种草推广文案</option>
+                  <option>商品标题</option>
+                  <option>商品详情介绍</option>
+                  <option>短视频带货口播</option>
+                </select>
+              </div>
+            </div>
+            <label for="kb-guideline">写作规范 / 结构约束 <em>*</em></label>
+            <textarea id="kb-guideline" rows="2" required maxlength="400" placeholder="描述段落结构、语气要求和合规注意点"></textarea>
+            <label for="kb-exemplar">参考风格范例（Few-Shot） <em>*</em></label>
+            <textarea id="kb-exemplar" rows="3" required maxlength="600" placeholder="粘贴一段优质的参考文案，系统会自动建立 N-gram 向量索引"></textarea>
+            <div class="kb-form-actions">
+              <button class="button primary" type="submit">加入向量索引 ✦</button>
+            </div>
+          </form>
+        </details>
+
+        <div class="kb-filter-bar">
+          <h3>已入库知识切片（<span id="kb-total-label">10</span> 条）</h3>
+          <div class="kb-filter-chips" id="kb-filter-chips"></div>
+        </div>
+        <div id="kb-list" class="kb-grid"></div>
+
+        <section class="panel compliance-bank-panel">
+          <div class="panel-title">
+            <span class="step">规</span>
+            <h3>内置《广告法》电商营销禁用词实时拦截库</h3>
+            <span class="muted">COMPLIANCE GUARD</span>
+          </div>
+          <p class="compliance-desc">系统在 Prompt 层声明禁用红线，同时在输出后处理层使用确定性规则引擎扫描以下违禁绝对化词条，保障电商内容合规。</p>
+          <div id="prohibited-tags" class="prohibited-tags"></div>
+        </section>
+      </section>
+
+      <!-- ==================== VIEW 4: COURSE PROJECT OVERVIEW ==================== -->
+      <section id="overview-view" class="view" hidden>
+        <section class="hero overview-hero">
+          <div>
+            <div class="eyebrow"><span></span> 2026（秋季）《生成式 AI 与大模型技术》期末综合项目汇报</div>
+            <h1>基于大语言模型与 RAG 的<span>电商营销文案生成系统</span></h1>
+            <p>对照课程设计评分细则，本页完整呈现项目的 <b>选题任务</b>、<b>组员分工</b>、<b>系统总体架构与技术路线</b>、<b>开发难题攻关</b> 及 <b>实验总结展望</b>，可直接用于录屏答辩演示。</p>
+            <div class="meta-pills">
+              <span><b>任课教师</b> 金日泽</span>
+              <span><b>项目组名</b> HSTK</span>
+              <span><b>实际完成人</b> 孙涛（100%）· 刘一行（0%）</span>
+              <span><b>应用领域</b> 电子商务 · AIGC 内容生成</span>
+              <span><b>核心模型</b> DeepSeek V4.1-Flash</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 1: Task & Motivation -->
+        <div class="ov-section">
+          <div class="ov-header">
+            <span class="step">01</span>
+            <div>
+              <h2>选题背景与项目任务目标</h2>
+              <p>对应评分细则：选题及设计思路（30%） · 演示项目任务</p>
+            </div>
+          </div>
+          <div class="ov-grid-3">
+            <article class="panel ov-card">
+              <span class="ov-kicker">行业痛点</span>
+              <h3>多平台风格割裂与高创作成本</h3>
+              <p>小红书重场景种草、淘宝重参数决策、抖音重黄金 3 秒口播、朋友圈重熟人低打扰。中小商家人工改写耗时高，同一商品难以快速复用多渠道表达。</p>
+            </article>
+            <article class="panel ov-card">
+              <span class="ov-kicker">直接用 LLM 的瓶颈</span>
+              <h3>事实幻觉、格式松散与广告法风险</h3>
+              <p>直接用简单自然语言向通用大模型提问，容易凭空编造“24小时锁温/全网第一”等虚假参数与违禁绝对词，且输出结构不稳定，难以工程化接入业务系统。</p>
+            </article>
+            <article class="panel ov-card">
+              <span class="ov-kicker">本项目任务目标</span>
+              <h3>可控、可核查、可量化的 AIGC 工作台</h3>
+              <p>构建端到端 Web 应用：实现结构化商品输入 → 轻量向量 RAG 检索 → JSON Mode 多版本生成 → 四维自动质检 → 一句话交互改写 → 消融实验数据导出闭环。</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Section 2: Team Division -->
+        <div class="ov-section">
+          <div class="ov-header">
+            <span class="step">02</span>
+            <div>
+              <h2>组员分工与贡献明细（明示分工）</h2>
+              <p>对应课程要求：小组登记共 2 人，如实明示个人实际参与度（孙涛 100% / 刘一行 0%）</p>
+            </div>
+          </div>
+          <div class="ov-grid-2">
+            <article class="panel member-card">
+              <div class="member-head">
+                <div class="member-avatar">孙</div>
+                <div>
+                  <h3>孙涛</h3>
+                  <small>全栈独立负责 · 算法 / RAG / Prompt / 前端 / 测试与部署</small>
+                </div>
+                <span class="contrib-pill">贡献占比 100%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+              <ul class="member-tasks">
+                <li><strong>系统总体设计与算法架构：</strong>独立完成需求分析、系统五层架构设计、JSON Schema 约束协议与防幻觉规则体系制定。</li>
+                <li><strong>轻量向量 RAG 与核心推理层（<code>assets/rag.js</code> / <code>assets/core.js</code>）：</strong>设计中文 N-gram 分词、TF-IDF 稀疏向量检索与余弦相似度召回算法；实现结构化 Prompt 构造、DeepSeek API 接入、内存密钥安全方案及严格 JSON 解析校验。</li>
+                <li><strong>自动质检与消融评测引擎（<code>assets/eval.js</code>）：</strong>构建卖点覆盖率、广告法 21 类违禁词拦截、平台适配度四维评估器，以及 Markdown/CSV 实验报告导出逻辑。</li>
+                <li><strong>全站前端实现、测试与 CI/CD（<code>index.html</code> / <code>style.css</code> / <code>app.js</code> / <code>tests/</code>）：</strong>完成六大视图界面与交互、SVG 实验图表绘制、13 项 Node.js 单元测试、GitHub Actions 自动化部署、项目报告书与演示视频录制。</li>
+              </ul>
+            </article>
+
+            <article class="panel member-card">
+              <div class="member-head">
+                <div class="member-avatar alt">刘</div>
+                <div>
+                  <h3>刘一行</h3>
+                  <small>小组登记成员 · 未参与本项目实际任务</small>
+                </div>
+                <span class="contrib-pill" style="background:#f3f4f1;color:#8a928c">贡献占比 0%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+              <ul class="member-tasks">
+                <li><strong>实际参与情况说明：</strong>未参与系统需求设计、代码编写、算法调试、实验测评、项目报告书撰写及演示视频录制等任何环节。</li>
+                <li><strong>说明依据：</strong>依据课程考核细则中“如有严重的分工不合理情况，将按个人参与度给分，PPT 展示与书面报告书中明示组员分工”之要求，在此如实标注。</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- Section 3: Technical Architecture SVG -->
+        <div class="ov-section">
+          <div class="ov-header">
+            <span class="step">03</span>
+            <div>
+              <h2>系统总体架构与技术路线图</h2>
+              <p>对应评分细则：技术复杂度与技术路线（HTML/CSS/ES Modules + 轻量向量 RAG + DeepSeek JSON Mode）</p>
+            </div>
+          </div>
+          <div class="panel arch-panel">
+            <svg class="arch-svg" viewBox="0 0 980 320" role="img" aria-label="HSTK 系统总体技术架构图">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#5d7955" />
+                </marker>
+              </defs>
+              <!-- Layer 1 -->
+              <rect x="16" y="34" width="164" height="236" rx="12" fill="#f6f9f0" stroke="#cdd9bc" stroke-width="1.5"/>
+              <text x="98" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#173f35">① 结构化输入层</text>
+              <rect x="30" y="76" width="136" height="44" rx="8" fill="#fff" stroke="#dfe6d5"/>
+              <text x="98" y="95" text-anchor="middle" font-size="10" font-weight="600" fill="#24352e">商品真实资料</text>
+              <text x="98" y="110" text-anchor="middle" font-size="8.5" fill="#7c877a">名称/品类/价格/卖点/人群</text>
+              <rect x="30" y="132" width="136" height="44" rx="8" fill="#fff" stroke="#dfe6d5"/>
+              <text x="98" y="151" text-anchor="middle" font-size="10" font-weight="600" fill="#24352e">多维控制参数</text>
+              <text x="98" y="166" text-anchor="middle" font-size="8.5" fill="#7c877a">4平台/4类型/4风格/篇幅</text>
+              <rect x="30" y="188" width="136" height="64" rx="8" fill="#edf3e4" stroke="#cfe0bc"/>
+              <text x="98" y="210" text-anchor="middle" font-size="10" font-weight="600" fill="#173f35">多品类基准集</text>
+              <text x="98" y="226" text-anchor="middle" font-size="8.5" fill="#5e7257">日用/数码/食品/美妆</text>
+              <text x="98" y="240" text-anchor="middle" font-size="8.5" fill="#5e7257">支持一键 A/B 实验</text>
+
+              <!-- Arrow 1->2 -->
+              <line x1="180" y1="152" x2="210" y2="152" stroke="#5d7955" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+              <!-- Layer 2 -->
+              <rect x="214" y="34" width="172" height="236" rx="12" fill="#f6f9f0" stroke="#cdd9bc" stroke-width="1.5"/>
+              <text x="300" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#173f35">② 轻量向量 RAG 层</text>
+              <rect x="228" y="76" width="144" height="50" rx="8" fill="#fff" stroke="#dfe6d5"/>
+              <text x="300" y="96" text-anchor="middle" font-size="10" font-weight="600" fill="#24352e">N-gram 分词与 TF-IDF</text>
+              <text x="300" y="113" text-anchor="middle" font-size="8.5" fill="#7c877a">构建 L2 归一化稀疏向量</text>
+              <rect x="228" y="138" width="144" height="50" rx="8" fill="#fff" stroke="#dfe6d5"/>
+              <text x="300" y="158" text-anchor="middle" font-size="10" font-weight="600" fill="#24352e">余弦相似度 Top-K 召回</text>
+              <text x="300" y="175" text-anchor="middle" font-size="8.5" fill="#7c877a">语义分 + 平台/品类对齐</text>
+              <rect x="228" y="200" width="144" height="52" rx="8" fill="#fdf6ec" stroke="#ecd9be"/>
+              <text x="300" y="220" text-anchor="middle" font-size="10" font-weight="600" fill="#8b5a2b">平台范例 &amp; 合规库</text>
+              <text x="300" y="236" text-anchor="middle" font-size="8.5" fill="#9a7248">支持用户自定义扩充索引</text>
+
+              <!-- Arrow 2->3 -->
+              <line x1="386" y1="152" x2="416" y2="152" stroke="#5d7955" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+              <!-- Layer 3 -->
+              <rect x="420" y="34" width="176" height="236" rx="12" fill="#173f35" stroke="#173f35" stroke-width="1.5"/>
+              <text x="508" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#d9eea4">③ 大模型推理与约束层</text>
+              <rect x="434" y="76" width="148" height="52" rx="8" fill="#235144" stroke="#366c5b"/>
+              <text x="508" y="96" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff">结构化 Prompt 工程</text>
+              <text x="508" y="113" text-anchor="middle" font-size="8.5" fill="#cde0d4">防幻觉红线 + RAG 注入</text>
+              <rect x="434" y="140" width="148" height="54" rx="8" fill="#235144" stroke="#366c5b"/>
+              <text x="508" y="160" text-anchor="middle" font-size="10" font-weight="600" fill="#d9eea4">DeepSeek V4.1-Flash</text>
+              <text x="508" y="177" text-anchor="middle" font-size="8.5" fill="#cde0d4">JSON Mode + 内存密钥直连</text>
+              <rect x="434" y="206" width="148" height="46" rx="8" fill="#1e463b" stroke="#366c5b"/>
+              <text x="508" y="226" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffffff">离线模板演示兜底</text>
+              <text x="508" y="241" text-anchor="middle" font-size="8" fill="#b4ccbd">明确标识来源 · 零密钥可验</text>
+
+              <!-- Arrow 3->4 -->
+              <line x1="596" y1="152" x2="626" y2="152" stroke="#5d7955" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+              <!-- Layer 4 -->
+              <rect x="630" y="34" width="160" height="236" rx="12" fill="#f6f9f0" stroke="#cdd9bc" stroke-width="1.5"/>
+              <text x="710" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#173f35">④ 校验与自动评测层</text>
+              <rect x="644" y="76" width="132" height="50" rx="8" fill="#fff" stroke="#dfe6d5"/>
+              <text x="710" y="96" text-anchor="middle" font-size="10" font-weight="600" fill="#24352e">JSON Schema 校验</text>
+              <text x="710" y="112" text-anchor="middle" font-size="8.5" fill="#7c877a">防截断/缺字段/数量偏差</text>
+              <rect x="644" y="138" width="132" height="52" rx="8" fill="#fff" stroke="#dfe6d5"/>
+              <text x="710" y="158" text-anchor="middle" font-size="10" font-weight="600" fill="#24352e">四维自动质量核查</text>
+              <text x="710" y="174" text-anchor="middle" font-size="8.5" fill="#7c877a">覆盖/合规/平台/结构分</text>
+              <rect x="644" y="202" width="132" height="50" rx="8" fill="#fff5ee" stroke="#efd4be"/>
+              <text x="710" y="222" text-anchor="middle" font-size="10" font-weight="600" fill="#a25f31">广告法违禁词拦截</text>
+              <text x="710" y="238" text-anchor="middle" font-size="8.5" fill="#9c7253">21 类高频绝对化用语扫描</text>
+
+              <!-- Arrow 4->5 -->
+              <line x1="790" y1="152" x2="820" y2="152" stroke="#5d7955" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+              <!-- Layer 5 -->
+              <rect x="824" y="34" width="140" height="236" rx="12" fill="#f6f9f0" stroke="#cdd9bc" stroke-width="1.5"/>
+              <text x="894" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#173f35">⑤ 交互与实验层</text>
+              <rect x="836" y="76" width="116" height="48" rx="8" fill="#fff" stroke="#dfe6d5"/>
+              <text x="894" y="96" text-anchor="middle" font-size="10" font-weight="600" fill="#24352e">一句话 AI 改写</text>
+              <text x="894" y="112" text-anchor="middle" font-size="8.5" fill="#7c877a">带原稿上下文迭代</text>
+              <rect x="836" y="136" width="116" height="48" rx="8" fill="#fff" stroke="#dfe6d5"/>
+              <text x="894" y="156" text-anchor="middle" font-size="10" font-weight="600" fill="#24352e">A/B 消融实验台</text>
+              <text x="894" y="172" text-anchor="middle" font-size="8.5" fill="#7c877a">图表 + CSV/MD 导出</text>
+              <rect x="836" y="196" width="116" height="56" rx="8" fill="#fff" stroke="#dfe6d5"/>
+              <text x="894" y="216" text-anchor="middle" font-size="10" font-weight="600" fill="#24352e">本地持久化与 CI</text>
+              <text x="894" y="232" text-anchor="middle" font-size="8.5" fill="#7c877a">历史/收藏/TXT导出</text>
+              <text x="894" y="245" text-anchor="middle" font-size="8" fill="#7c877a">GitHub Pages 部署</text>
+
+              <!-- Feedback loop -->
+              <path d="M 894 270 L 894 298 L 508 298 L 508 273" fill="none" stroke="#8aa37e" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+              <text x="700" y="292" text-anchor="middle" font-size="9" fill="#5f7458">多轮交互改写闭环（原稿 + 修改指令 → 再次约束推理）</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Section 4: Challenges & Solutions -->
+        <div class="ov-section">
+          <div class="ov-header">
+            <span class="step">04</span>
+            <div>
+              <h2>开发过程中遇到的问题与解决方案</h2>
+              <p>对应项目报告书「遇到问题」与技术深度评估</p>
+            </div>
+          </div>
+          <div class="ov-grid-2">
+            <article class="panel ov-card problem-card">
+              <span class="problem-badge">问题 01 · 大模型幻觉与合规风险</span>
+              <h3>易编造未提供的续航/销量及广告法违禁词</h3>
+              <p><b>解决方案：</b>在 System Prompt 中实施“数据/指令隔离”，强制规定禁止编造未提供的参数与绝对化承诺；同时在输出端叠加确定性规则引擎 <code>evaluateVariant()</code>，实时核查卖点覆盖率并标红 21 类《广告法》高频违禁词。</p>
+            </article>
+            <article class="panel ov-card problem-card">
+              <span class="problem-badge">问题 02 · 输出格式波动与网络异常</span>
+              <h3>非结构化文本难以拆分为多版本卡片，长文案易截断</h3>
+              <p><b>解决方案：</b>启用 DeepSeek <code>response_format: { type: "json_object" }</code> 强制结构化输出，编写 <code>parseVariants()</code> 做字段与版本数严格校验；增加 120s 超时 <code>AbortController</code> 中断与 401/402/429/截断分级错误引导。</p>
+            </article>
+            <article class="panel ov-card problem-card">
+              <span class="problem-badge">问题 03 · 静态托管架构下的密钥安全</span>
+              <h3>GitHub Pages 无后端服务器，硬编码密钥会导致泄露</h3>
+              <p><b>解决方案：</b>坚持零服务端密钥原则——用户 API Token 仅保存在当前页面 JavaScript 内存变量中，不写入源码、不存入 localStorage 或 URL，刷新页面即销毁；未填密钥时提供清晰标注的离线模板模式保障体验。</p>
+            </article>
+            <article class="panel ov-card problem-card">
+              <span class="problem-badge">问题 04 · 轻量化部署与 RAG 能力平衡</span>
+              <h3>传统 Milvus/Faiss 向量库部署门槛高，不利于公开静态演示</h3>
+              <p><b>解决方案：</b>自主实现浏览器端 TF-IDF + 中文 Character N-gram 稀疏向量索引引擎（<code>assets/rag.js</code>），实时计算余弦相似度与平台/品类元数据加权，既零依赖部署又让 RAG 召回得分完全透明可解释。</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Section 5: Quick Demo Jump & Future Work -->
+        <div class="ov-section">
+          <div class="ov-header">
+            <span class="step">05</span>
+            <div>
+              <h2>总结展望与现场功能直达</h2>
+              <p>可点击下方入口直接切换至对应功能模块进行录屏实操演示</p>
+            </div>
+          </div>
+          <div class="panel about-panel overview-footer-card">
+            <div>
+              <h3>未来演进路线</h3>
+              <ul class="roadmap-list">
+                <li><strong>后端分布式向量库：</strong>接入 Milvus / Faiss 与 BGE 中文稠密向量模型，支持十万级历史爆款文案语料检索。</li>
+                <li><strong>多模态商品理解：</strong>结合视觉大模型 / CLIP 提取商品主图卖点与视觉配色，实现“以图生文 + 图文协同”。</li>
+                <li><strong>真实业务数据闭环：</strong>接入点击率（CTR）与转化率反馈，对不同表达角度进行自动化偏好排序。</li>
+              </ul>
+            </div>
+            <div class="quick-jump-box">
+              <strong>录屏演示快捷切换</strong>
+              <p>建议录屏顺序：项目汇报总览 → RAG 知识库向量检索 → 文案工作台实操与改写 → 对比实验台消融图表与数据导出。</p>
+              <div class="jump-buttons">
+                <button class="button primary" type="button" data-view="studio">进入文案工作台 ↗</button>
+                <button class="button" type="button" data-view="lab">进入对比实验台 ⚖</button>
+                <button class="button" type="button" data-view="knowledge">查看 RAG 知识库 ◈</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: HISTORY ==================== -->
+      <section id="history-view" class="view" hidden>
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span></span> YOUR CREATIVE JOURNEY</div>
+            <h1>每一次灵感，都有迹可循。</h1>
+            <p>创作记录仅保存在当前浏览器（上限 60 组），保留质量评分，可随时回填工作台继续编辑或送入实验台对比。</p>
+          </div>
+          <button class="button" id="clear-history" type="button">清空记录</button>
+        </div>
+        <div class="history-tools">
+          <input id="history-search" placeholder="搜索商品名称、平台或文案内容" aria-label="搜索创作记录">
+          <span id="history-summary"></span>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <!-- ==================== VIEW 6: FAVORITES ==================== -->
+      <section id="favorites-view" class="view" hidden>
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span></span> WORDS WORTH KEEPING</div>
+            <h1>收藏那些，恰到好处的表达。</h1>
+            <p>在文案卡片上点击收藏，把高分且契合品牌的优质版本留在这里。</p>
+          </div>
+        </div>
+        <div id="favorites-list" class="history-list"></div>
+      </section>
+
+      <footer>
+        <span>HSTK COPY STUDIO <b>✦</b> 灵感有迹，表达有力。</span>
+        <span>2026 秋季《生成式 AI 与大模型技术》课程设计 · 任课教师：金日泽 · HSTK 组（孙涛独立完成）</span>
+      </footer>
     </main>
   </div>
-  <dialog id="settings-dialog"><form id="settings-form"><div class="dialog-heading"><div><div class="eyebrow">MAKE THE CONNECTION</div><h2>连接你的创作引擎</h2></div><button type="button" class="icon-button" id="close-settings" aria-label="关闭设置">×</button></div><p class="dialog-intro">连接 DeepSeek，让真实 AI 为你的商品创作文案。</p><label for="mode">创作模式</label><select id="mode"><option value="demo">演示模式 · 本地模板体验</option><option value="live">DeepSeek · 真实 AI 生成</option></select><label for="api-key">DeepSeek API Token</label><input type="password" id="api-key" autocomplete="off" placeholder="填写你的 API Token" spellcheck="false"><p class="field-help">仅在当前页面内存中使用，不写入源码或浏览器存储，刷新即清除。</p><label for="model">模型名称</label><input id="model" value="deepseek-flash" maxlength="100" required><p class="field-help">默认 deepseek-flash；也可填写账户可用的模型名称。</p><div class="endpoint-note"><span>↗</span><div><strong>DeepSeek 官方接口</strong><small>https://api.deepseek.com/chat/completions</small></div></div><p id="settings-error" class="error-message" role="alert"></p><div class="dialog-actions"><button class="text-button" id="forget-key" type="button">清除密钥</button><button class="button primary" type="submit">保存设置 ↗</button></div></form></dialog>
+
+  <!-- ==================== SETTINGS DIALOG ==================== -->
+  <dialog id="settings-dialog">
+    <form id="settings-form">
+      <div class="dialog-heading">
+        <div>
+          <div class="eyebrow"><span></span> MAKE THE CONNECTION</div>
+          <h2>连接你的创作引擎</h2>
+        </div>
+        <button type="button" class="icon-button" id="close-settings" aria-label="关闭设置">×</button>
+      </div>
+      <p class="dialog-intro">连接 DeepSeek 官方接口，在文案工作台与对比实验台中启用真实大语言模型推理。</p>
+
+      <label for="mode">创作模式</label>
+      <select id="mode">
+        <option value="demo">演示模式 · 本地模板与模拟对比</option>
+        <option value="live">DeepSeek · 真实 AI 推理</option>
+      </select>
+
+      <label for="api-key">DeepSeek API Token</label>
+      <input type="password" id="api-key" autocomplete="off" placeholder="填写你的 API Token（sk-...）" spellcheck="false">
+      <p class="field-help">安全说明：密钥仅驻留在当前页面 JS 内存中，不写入源码或 localStorage，刷新即自动清除。</p>
+
+      <label for="model">模型名称</label>
+      <input id="model" value="deepseek-flash" maxlength="100" required>
+      <p class="field-help">默认 <code>deepseek-flash</code>（DeepSeek-V4.1-Flash）；也可填写账户可用的其他模型名称。</p>
+
+      <div class="endpoint-note">
+        <span>↗</span>
+        <div>
+          <strong>DeepSeek 官方接口</strong>
+          <small>https://api.deepseek.com/chat/completions</small>
+        </div>
+      </div>
+      <p id="settings-error" class="error-message" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="text-button" id="forget-key" type="button">清除密钥</button>
+        <button class="button primary" type="submit">保存设置 ↗</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./assets/app.js"></script>
-</body></html>
+</body>
+</html>
